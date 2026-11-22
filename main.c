@@ -15,13 +15,16 @@
 #include "stm32f446xx_gpio_mort.h"
 #include "stm32f446xx_usart3_mort.h" //always include usart where you want to do communications
 #include "stm32f446xx_timer_mort.h"
-#include "nucleo_led.h"
+#include "stm32f446xx_interruptcontroller_mort.h"
+#include "stm32f446xx_adc_mort.h"
+
 #include "os/events.h"
 #include "os/eventchecker.h"
 #include "os/statemachine.h"
 #include "os/services.h"
 #include "os/timerqueue.h"
-#include "stm32f446xx_interruptcontroller_mort.h"
+#include "os/pid.h"
+
 
 
 // Simple delay function using software loops, not very good.
@@ -33,23 +36,39 @@ void delay(volatile int count) {
     }
 }
 
-
 int main (void)
 {
-    initUSART3();
-    initGpioC6C7AsInput();
-    initGpioB12B13B15AsOutput();
-    initTimer3AsTimeBase1ms();
-    setGPIOB15();
-    clearGPIOB12();
+    initUSART3(); //Microcontroller communication
+    initGpioC6C7AsInput(); //Joystick & Button
+    initGpioB12B13B15AsOutput(); //Button LED ...
+    initTimer7AsTimeBase100us(); //Global Timer
+    initGpioC8C9AsAF2(); //Configure to PWM (DC Motor)
+    initGpioD12AsAF2(); //Configure to PWM (Servo)
+    initTimer3Ch3Ch4AsPWM(); //Motor PWM
+    enableEXTI10_11OnPortC(); //Encoder Interrupts
+    initADC3_5_With_DMA(); //init ADC w/ DMA
+
     printfUSART3("State:Welcoming \n");
     
     while(1)
     {
     	timeoutEventCheck();
         ButtonPressEventCheck();
+        JoystickEventCheck();
+        SpinEventCheck();
+        SlideEventCheck();
+        WaveEventCheck();
+        checkAction();
 
+        if(checkAndClearControlTick())
+        {
+            MotorStep();
+            ServoStep();            
+        }
+
+        
         serviceBopEventQueue();
+
     }
 }
 

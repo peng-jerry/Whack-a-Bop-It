@@ -8,8 +8,9 @@
 
 
 /*MACRO definitions for everyone----------------------------------------------*/
-void enableNVIC_Timer3(void);
-
+void enableNVIC_Timer7(void);
+void enableEXTI10_11OnPortC(void);
+void EXTI15_10_IRQHandler(void);
 
 
 /*Function definitions--------------------------------------------------------*/

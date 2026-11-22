@@ -15,10 +15,12 @@
 #include "stm32f446xx_gpio_mort.h"                 
 #include "stm32f446xx_timer_mort.h"     
 #include "stm32f446xx_usart3_mort.h"
-#include "timerqueue.h"    
+#include "timerqueue.h" 
+#include "services.h"   
 
 /* Module variables----------------------------------------------------------*/
 static bopstate_t bopstate = WELCOMING;
+static int score = 0;
 
 /* function definitions-------------------------------------------------------*/
 
@@ -30,28 +32,109 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
         
         //WELCOMING
         case WELCOMING:
-            
             //if BUTTON_PRESS event
             if (newevent == BUTTON_PRESS)
             {
-                printfUSART3("State:Action \n");
-                clearGPIOB15();
-                setGPIOB13();
-                insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 5000);
-                bopstate = ACTION_STATE;
-                //Will become COUNTDOWN
+                printfUSART3("State:Countdown \n");
+                //speaker says 3-2-1
+                insertBopEventToQueue(STARTTIMEOUT, COUNTDOWN_TIMER, 3000);
+                
+                bopstate = COUNTDOWN;
             }
-            else if ((newevent == TIMEOUT) && (param1 == ACTION_TIMER))
+            else if ((newevent == TIMEOUT) && (param1 == WELCOMING_TIMER))
             {
-                break;
+                //restart attract function
             }
             //else 
             else
             {
                 printfUSART3("State:Error \n");
-                clearGPIOB15();
-                clearGPIOB13();
-                setGPIOB12();
+                //error indicator
+                insertBopEventToQueue(STARTTIMEOUT, ERROR_TIMER, 5000);
+                bopstate = ERROR_STATE;
+            }
+        break;
+        case COUNTDOWN:
+            if ((newevent == TIMEOUT) && (param1 == COUNTDOWN_TIMER))
+            {
+                printfUSART3("State:Randomizer \n");
+                randomizecue();
+                bopstate = RANDOMIZER;
+                insertBopEventToQueue(STARTTIMEOUT, GAME_TIMER, 30000);
+            }
+            else if ((newevent == BUTTON_PRESS) || ((newevent == TIMEOUT) && (param1 == WELCOMING_TIMER)))
+            {
+                //ignore
+            }
+            else
+            {
+                printfUSART3("State:Error \n");
+
+                insertBopEventToQueue(STARTTIMEOUT, ERROR_TIMER, 5000);
+                bopstate = ERROR_STATE;
+            }
+        break;
+
+        //RANDOMIZER
+        case RANDOMIZER:
+            if (newevent == WAVE_IT_CUE)
+            {
+                printfUSART3("State: Action \n");
+                //say Wave It
+                //indicator LED
+                insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
+                bopstate = ACTION_STATE;
+            }
+            else if (newevent == BOP_IT_CUE)
+            {
+                printfUSART3("State: Action \n");
+                //say Bop It
+                //Button LED on
+                insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
+                
+                bopstate = ACTION_STATE;
+            }
+            else if (newevent == SLIDE_IT_CUE)
+            {
+                printfUSART3("State: Action \n");
+                //Say Slide It
+                //indicator LED
+                insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
+               
+                bopstate = ACTION_STATE;
+            }
+            else if (newevent == WHACK_IT_CUE)
+            {
+                printfUSART3("State: Action \n");
+                //Say Whack It
+                //indicator LED
+                insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
+                //Say Whack It
+                bopstate = ACTION_STATE;
+            }
+            else if (newevent == SPIN_IT_CUE)
+            {
+                printfUSART3("State: Action \n");
+                //say Spin It
+                //indicator LED
+                insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
+                bopstate = ACTION_STATE;
+            }
+            else if ((newevent == TIMEOUT) && (param1 == GAME_TIMER))
+            {
+                //speaker game over
+                printfUSART3("State: End Game \n");
+                insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
+                bopstate = END_GAME_SEQUENCE;
+            }
+            else if ((newevent == BUTTON_PRESS) || ((newevent == TIMEOUT) && (param1 == WELCOMING_TIMER)))
+            {
+                //ignore
+            }
+            else
+            {
+                printfUSART3("State:Error \n");
+
                 insertBopEventToQueue(STARTTIMEOUT, ERROR_TIMER, 5000);
                 bopstate = ERROR_STATE;
             }
@@ -59,46 +142,100 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
 
         //ACTION_STATE
         case ACTION_STATE:
-            //if BUTTON PRESS
-            
-            if (newevent == BUTTON_PRESS)
+            //if CORRECT
+            if(newevent == CORRECT_ACTION)
             {
-                printfUSART3("State:Welcoming \n");
-                clearGPIOB13();
-                setGPIOB15();
-                bopstate = WELCOMING;
+                //ding sound
+                score++;
+                performed_action = 0;
+                randomizecue();
+                printfUSART3("State: Randomizer \n");
+                bopstate = RANDOMIZER;
             }
-            //else if TIMEOUT
+            else if(newevent == INCORRECT_ACTION)
+            {
+                //buzzer sound
+                printfUSART3("State: End Game \n");
+                insertBopEventToQueue(STARTTIMEOUT, END_SEQUENCE_TIMER, 5000);
+                bopstate = END_GAME_SEQUENCE;
+            }
             else if ((newevent == TIMEOUT) && (param1 == ACTION_TIMER))
             {
-                printfUSART3("State:Welcoming \n");
-                clearGPIOB13();
-                setGPIOB15();                
-                bopstate = WELCOMING;
+                //buzzer sound
+                printfUSART3("State: End Game \n");
+                insertBopEventToQueue(STARTTIMEOUT, END_SEQUENCE_TIMER, 5000);
+                bopstate = END_GAME_SEQUENCE;
             }
+            else if ((newevent == TIMEOUT) && (param1 == GAME_TIMER))
+            {
+                //buzzer sound
+                printfUSART3("State: End Game \n");
+                insertBopEventToQueue(STARTTIMEOUT, END_SEQUENCE_TIMER, 5000);
+                bopstate = END_GAME_SEQUENCE;
+            }      
+            else if ((newevent == BUTTON_PRESS) || ((newevent == TIMEOUT) && (param1 == WELCOMING_TIMER)))
+            {
+                //ignore
+            }     
+            //else
             else
             {
                 printfUSART3("State:Error \n");
-                clearGPIOB15();
-                clearGPIOB13();
-                setGPIOB12();
                 insertBopEventToQueue(STARTTIMEOUT, ERROR_TIMER, 5000);
                 bopstate = ERROR_STATE;
             }
         break;
+
+        //END_GAME_SEQUENCE
+        case END_GAME_SEQUENCE:
+            if((newevent == TIMEOUT) && (param1 == END_SEQUENCE_TIMER))
+            {
+                //reset everything
+                random_cue = 0;
+                random_bin = 0;
+                performed_action = 0;
+                score = 0;
+                setTimer4Ch1Duty(1000); //reset game timer
+                clearBopTimerList();
+
+                printfUSART3("State:Welcoming \n");
+                bopstate = WELCOMING;
+            }
+            else if((newevent == BUTTON_PRESS) || ((newevent == TIMEOUT) && (param1 == ACTION_TIMER)) 
+                        || ((newevent == TIMEOUT) && (param1 == GAME_TIMER)))
+            {
+                //ignore
+            }
+            else
+            {
+                printfUSART3("State:Error \n");
+                insertBopEventToQueue(STARTTIMEOUT, ERROR_TIMER, 5000);
+                bopstate = ERROR_STATE;
+            }
 
         //ERROR_STATE
         case ERROR_STATE:
             
             if ((newevent == TIMEOUT) && (param1 == ERROR_TIMER))
             {
+                score = 0;
+                random_cue = 0;
+                random_bin = 0;
+                performed_action = 0;
+                clearBopTimerList();
+                setTimer4Ch1Duty(1000);
                 printfUSART3("State:Welcoming \n");
-                setGPIOB13();
+
                 bopstate = WELCOMING;
             }
 
         break;
     }
+}
+
+bopstate_t getWABIState(void)
+{
+    return bopstate;
 }
 
 //Checks if there is a new event; if so, removes it from the queue 

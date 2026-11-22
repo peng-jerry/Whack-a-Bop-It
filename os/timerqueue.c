@@ -68,3 +68,33 @@ void deleteBopTimerFromList( uint16_t index )
     boptimerlist.sizeoflist = boptimerlist.sizeoflist - 1;
 }
 
+uint32_t getBopTimerStartTime( uint16_t index )
+{
+
+    if (index >= boptimerlist.sizeoflist)
+    {
+        return 0;
+    }
+
+    return boptimerlist.list[index].timestarttime;
+}
+
+uint32_t getBopTimerOutTime( uint16_t index )
+{
+
+    if (index >= boptimerlist.sizeoflist)
+    {
+        return 0;
+    }
+
+    return boptimerlist.list[index].timeouttime;
+}
+
+void clearBopTimerList( void )
+{
+    while (boptimerlist.sizeoflist > 0)
+    {
+        deleteBopTimerFromList(0);
+    }
+}
+

@@ -18,5 +18,6 @@ typedef enum
 
 /* Function declarations -----------------------------------------------------*/
 void WABIStateMachine( bopeventtype_t newevent, uint16_t name, uint32_t value );
+bopstate_t getWABIState(void);
 
 #endif /*__STATEMACHINE_H_ */

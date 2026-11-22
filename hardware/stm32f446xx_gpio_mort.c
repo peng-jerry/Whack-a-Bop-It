@@ -74,7 +74,20 @@
 //Port E addresses:
 
 //Port F addresses:
-
+#define PORTF_BASE_ADDRESS      GPIOF_BASE_MORT
+#define PORTF_MODER_REGISTER (PORTF_BASE_ADDRESS + 0x00)
+#define PORTF_OTYPER_REGISTER (PORTF_BASE_ADDRESS + 0x04)
+#define PORTF_OSPEEDR_REGISTER (PORTF_BASE_ADDRESS + 0x08)
+#define PORTF_PUPDR_REGISTER (PORTF_BASE_ADDRESS + 0x0C)
+#define PORTF_IDR_REGISTER (PORTF_BASE_ADDRESS + 0x10)
+#define PORTF_ODR_REGISTER (PORTF_BASE_ADDRESS + 0x14)
+#define PORTF_BSRRL_REGISTER (PORTF_BASE_ADDRESS + 0x18)
+#define PORTF_BSRR_REGISTER (PORTF_BASE_ADDRESS + 0x18)
+#define PORTF_BSRRH_REGISTER (PORTF_BASE_ADDRESS + 0x1A)
+#define PORTF_LCKR_REGISTER (PORTF_BASE_ADDRESS + 0x1C)
+#define PORTF_AFR1_REGISTER (PORTF_BASE_ADDRESS + 0x20)
+#define PORTF_AFR2_REGISTER (PORTF_BASE_ADDRESS + 0x24)
+#define PORTF_OSPEEDR_REGISTER (PORTF_BASE_ADDRESS + 0x08)
 
 //flags MODER Register:
 #define GPIO_0_MODER                0x03
@@ -116,6 +129,7 @@
 #define GPIO_10_MODER                (uint32_t)(0x03<<20)
 #define GPIO_10_MODER_OUT            (uint32_t)(0x01<<20)
 #define GPIO_10_MODER_AF             (uint32_t)(0x02<<20)
+#define GPIO_10_MODER_IN             0x0000
 #define GPIO_11_MODER                (uint32_t)(0x03<<22)
 #define GPIO_11_MODER_OUT            (uint32_t)(0x01<<22)
 #define GPIO_11_MODER_AF             (uint32_t)(0x02<<22)
@@ -125,6 +139,7 @@
 #define GPIO_11_MODER_IN             0x0000
 #define GPIO_12_MODER               (((uint32_t)0x03)<<24)
 #define GPIO_12_MODER_OUT           (((uint32_t)0x01)<<24)
+#define GPIO_12_MODER_AF             (((uint32_t)0x02)<<24)
 #define GPIO_13_MODER               (((uint32_t)0x03)<<26)
 #define GPIO_13_MODER_OUT           (((uint32_t)0x01)<<26)
 #define GPIO_14_MODER                (((uint32_t)0x03)<<28)
@@ -176,6 +191,7 @@
 #define GPIO_9_OSPEEDR              (((uint32_t)0x03)<<18)
 #define GPIO_9_OSPEEDR_FAST_SPEED   (((uint32_t)0x02)<<18)
 #define GPIO_9_OSPEEDR_HIGH_SPEED   (((uint32_t)0x03)<<18)
+#define GPIO_12_OSPEEDR_HIGH_SPEED   (((uint32_t)0x03)<24)
 
 //flags PUPDR Register:
 #define GPIO_0_PUPDR                0x03
@@ -263,6 +279,11 @@
 #define GPIO_8_AFR2_AF7					0x7
 #define GPIO_9_AFR2_SET_ALL				(uint32_t)(0xF<<4)
 #define GPIO_9_AFR2_AF7				(uint32_t)(0x7<<4)
+#define GPIO_8_AFR2_AF2     (uint32_t)(0x2)      
+#define GPIO_9_AFR2_AF2     (uint32_t)(0x2<<4)  
+
+#define GPIO_12_AFR2_SET_ALL             0xF << 16
+#define GPIO_12_AFR2_AF2     (uint32_t)(0x2<<16)   
 
 //flags ODR Register:
 #define GPIO_0_ODR_HIGH                0x01
@@ -376,6 +397,114 @@ void initGpioD8D9AsAF7( void )
 
 }
 
+void initGpioF7AsAnalog( void )
+{
+    uint32_t * reg_pointer;
+
+    /* GPIOF Peripheral clock enable */
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOF, ENABLE);
+
+    /* GPIOF Pin 7, as analog*/
+    reg_pointer = (uint32_t *)PORTF_MODER_REGISTER;
+    *reg_pointer = *reg_pointer | ((uint32_t)GPIO_7_MODER);
+
+    /*PUSH-PULL Pins*/
+    reg_pointer = (uint32_t *)PORTF_OTYPER_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_7_OTYPER));
+
+    /*Configure with no pull-up or pull-down*/
+    reg_pointer = (uint32_t *)PORTF_PUPDR_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_7_PUPDR));
+}
+
+void initGpioC10C11AsInput( void)
+{
+    volatile uint32_t  * reg_pointer; 
+      // GPIOC Peripheral clock enable
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOC, ENABLE);
+
+    // GPIOC Pin 10&11 as input
+    reg_pointer = (uint32_t *)PORTC_MODER_REGISTER;
+    //clear bit 
+    *reg_pointer = *reg_pointer & (~(GPIO_10_MODER | GPIO_11_MODER));
+    //set as input
+    *reg_pointer = *reg_pointer | GPIO_10_MODER_IN | GPIO_11_MODER_IN;
+
+    //PUSH-PULL Pin
+    reg_pointer = (uint32_t *)PORTC_OTYPER_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_10_OTYPER | (uint32_t)GPIO_11_OTYPER));
+    *reg_pointer = *reg_pointer | GPIO_10_OTYPER_PP | GPIO_11_OTYPER_PP;
+    
+    //Configure floating
+    reg_pointer = (uint32_t *)PORTC_PUPDR_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_10_PUPDR | (uint32_t)GPIO_11_PUPDR));
+}
+
+void initGpioC8C9AsAF2( void )
+{
+      volatile uint32_t  * reg_pointer;
+      /* GPIOC Peripheral clock enable */
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOC, ENABLE);
+
+    /* GPIOC8 & 9 as alternate function */
+    reg_pointer = (uint32_t *)PORTC_MODER_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_8_MODER | (uint32_t)GPIO_9_MODER));
+    *reg_pointer = *reg_pointer | GPIO_8_MODER_AF | GPIO_9_MODER_AF;
+
+    /*GPIOC8 & 9 configured as push-pull */
+    reg_pointer = (uint32_t *)PORTC_OTYPER_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_8_OTYPER | (uint32_t)GPIO_9_OTYPER));
+    *reg_pointer = *reg_pointer | GPIO_8_OTYPER_PP | GPIO_9_OTYPER_PP;
+
+    /*GPIOC8 & 9 configured as high-speed */
+    reg_pointer = (uint32_t *)PORTC_OSPEEDR_REGISTER;
+    *reg_pointer = *reg_pointer | GPIO_8_OSPEEDR_HIGH_SPEED | GPIO_9_OSPEEDR_HIGH_SPEED;
+
+    /*GPIOC8 & 9 configured floating */
+    reg_pointer = (uint32_t *)PORTC_PUPDR_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_8_PUPDR | (uint32_t)GPIO_9_PUPDR));
+    *reg_pointer = *reg_pointer | GPIO_8_PUPDR_NOPULL | GPIO_9_PUPDR_NOPULL;
+
+    /* GPIOC8 & 9 as AF2 */
+    reg_pointer = (uint32_t *)PORTC_AFR2_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_8_AFR2_SET_ALL | (uint32_t)GPIO_9_AFR2_SET_ALL));
+    *reg_pointer = *reg_pointer | GPIO_8_AFR2_AF2 | GPIO_9_AFR2_AF2;
+
+}
+
+void initGpioD12AsAF2( void )
+{
+      volatile uint32_t  * reg_pointer;
+      /* GPIOD Peripheral clock enable */
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOD, ENABLE);
+
+    /* GPIOD12 as alternate function */
+    reg_pointer = (uint32_t *)PORTD_MODER_REGISTER;
+    *reg_pointer = *reg_pointer & (~(uint32_t)GPIO_12_MODER);
+    *reg_pointer = *reg_pointer | GPIO_12_MODER_AF;
+
+    /*GPIOCD12 configured as push-pull */
+    reg_pointer = (uint32_t *)PORTD_OTYPER_REGISTER;
+    *reg_pointer = *reg_pointer & (~(uint32_t)GPIO_12_OTYPER);
+    *reg_pointer = *reg_pointer | GPIO_12_OTYPER_PP;
+
+    /*GPIOD12 configured as high-speed */
+    reg_pointer = (uint32_t *)PORTD_OSPEEDR_REGISTER;
+    *reg_pointer = *reg_pointer | GPIO_12_OSPEEDR_HIGH_SPEED;
+
+    /*GPIOD12 configured floating */
+    reg_pointer = (uint32_t *)PORTD_PUPDR_REGISTER;
+    *reg_pointer = *reg_pointer & (~(uint32_t)GPIO_12_PUPDR);
+    *reg_pointer = *reg_pointer | GPIO_12_PUPDR_NOPULL;
+
+    /* GPIOD12 as AF2 */
+    reg_pointer = (uint32_t *)PORTD_AFR2_REGISTER;
+    *reg_pointer = *reg_pointer & (~(uint32_t)GPIO_12_AFR2_SET_ALL );
+    *reg_pointer = *reg_pointer | GPIO_12_AFR2_AF2;
+
+}
+
+
 /* hardware actions */
 uint32_t checkGPIOC6(void)
 {
@@ -395,6 +524,28 @@ uint32_t checkGPIOC7(void)
     //get the current value of the pin 
   reg_pointer = (volatile uint32_t *)PORTC_IDR_REGISTER;
   value = *reg_pointer & GPIO_7_IDR;
+
+  return value;
+}
+
+uint32_t checkGPIOC10(void)
+{
+    uint32_t value;
+    volatile uint32_t  * reg_pointer;
+    //get the current value of the pin 
+  reg_pointer = (volatile uint32_t *)PORTC_IDR_REGISTER;
+  value = *reg_pointer & GPIO_10_IDR;
+
+  return value;
+}
+
+uint32_t checkGPIOC11(void)
+{
+    uint32_t value;
+    volatile uint32_t  * reg_pointer;
+    //get the current value of the pin 
+  reg_pointer = (volatile uint32_t *)PORTC_IDR_REGISTER;
+  value = *reg_pointer & GPIO_11_IDR;
 
   return value;
 }

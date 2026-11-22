@@ -21,12 +21,15 @@
 #define PIN_10  10
 
 
-
-
 /*Function declarations---------------------------------------------------------*/
-void initGpioC6C7AsInput( void );
-void initGpioD8D9AsAF7( void );
 void initGpioB12B13B15AsOutput( void );
+void initGpioC6C7AsInput( void );
+void initGpioC8C9AsAF2( void );
+void initGpioC10C11AsInput( void);
+void initGpioD8D9AsAF7( void );
+void initGpioF7AsAnalog( void);
+void initGpioD12AsAF2( void );
+
 void setGPIOB12( void );
 void clearGPIOB12( void );
 void setGPIOB13( void );
@@ -34,8 +37,10 @@ void clearGPIOB13( void );
 void setGPIOB15( void );
 void clearGPIOB15( void );
 
-uint32_t checkGPIOC7( void );
 uint32_t checkGPIOC6(void);
+uint32_t checkGPIOC7( void );
+uint32_t checkGPIOC10( void );
+uint32_t checkGPIOC11( void );
 
 
 

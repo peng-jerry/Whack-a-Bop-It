@@ -8,7 +8,10 @@
 #define MAX_TIMER_LIST_SIZE 10
 #define ACTION_TIMER 1
 #define ERROR_TIMER 2
-
+#define COUNTDOWN_TIMER 3
+#define GAME_TIMER 4
+#define END_SEQUENCE_TIMER 5
+#define WELCOMING_TIMER 6
 
 
 /* Timer object --------------------------------------------------------------*/
@@ -32,7 +35,9 @@ extern boptimerlist_o boptimerlist;
 void initBopTimerList( void );
 void insertBopTimerToList( uint16_t timername, uint32_t timeouttime, uint32_t timestarttime );
 void deleteBopTimerFromList( uint16_t index );
-
+void clearBopTimerList( void );
+uint32_t getBopTimerStartTime( uint16_t index );
+uint32_t getBopTimerOutTime( uint16_t index );
 
 #endif /*__TIMERQUEUE_H_ */
 

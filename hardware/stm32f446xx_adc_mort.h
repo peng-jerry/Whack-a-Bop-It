@@ -4,7 +4,7 @@
 
 
 /* Includes ------------------------------------------------------------------*/
-#include "stm32f446xx_mort.h"
+#include "system/stm32f446xx_mort.h"
 
 /* Macros for Everyone--------------------------------------------------------*/
 
@@ -17,6 +17,7 @@
 
 /*Function definitions---------------------------------------------------------*/
 
-
+void initADC3_5_With_DMA(void);
+void startADCConversion(void);
 
 #endif /*__STM32F446XX_ADC_MORT_H_ */

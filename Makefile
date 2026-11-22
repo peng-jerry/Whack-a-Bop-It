@@ -29,7 +29,9 @@ C_SOURCES = main.c \
 			os/eventchecker.c  \
 			os/services.c \
 			os/statemachine.c \
-			os/timerqueue.c
+			os/timerqueue.c \
+			os/pid.c \
+			os/encoder.c
 
 # Your assembly startup file
 S_SOURCES = system/startup_stm32f4xx.s

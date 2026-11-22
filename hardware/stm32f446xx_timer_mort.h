@@ -8,14 +8,25 @@
 #include "stm32f446xx_rcc_mort.h"
 #include "stm32f446xx_interruptcontroller_mort.h"
 
+
 /* Macros ------------------------------------------------------------------*/
 
 
 
-
 /* Function Definitions-------------------------------------------------------*/
-void initTimer3AsTimeBase1ms( void );
+void initTimer3Ch3Ch4AsPWM(void);
+void initTimer7AsTimeBase100us( void );
+uint32_t getTime_100us( void );
 uint32_t getTime_ms( void );
-void TIM3_IRQHandler(void);
+void TIM7_IRQHandler(void);
+uint8_t checkAndClearControlTick( void );
+void initTimer4Ch1AsPWM(void);
+
+void setTimer3Ch3Duty( uint32_t duty );
+uint32_t getTimer3Ch3Duty( void );
+void setTimer3Ch4Duty( uint32_t duty );
+uint32_t getTimer3Ch4Duty( void );
+void setTimer4Ch1Duty( uint32_t duty );
+uint32_t getTimer4Ch1Duty( void );
 
 #endif /*__STM32F446XX_TIMER_H_ */
