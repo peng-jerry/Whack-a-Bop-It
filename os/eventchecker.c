@@ -21,11 +21,9 @@
 #include "pid.h"
 #include "encoder.h"
 
-
 /* Module variables----------------------------------------------------------*/
-uint8_t performed_action = 0;
-static uint8_t slidebin;
-static uint8_t waveval;
+uint8_t performed_action = 0, spintimerstart;
+static uint8_t slide_bin, prevslidebin;
 
 /* function definitions-------------------------------------------------------*/
 
@@ -49,24 +47,6 @@ void timeoutEventCheck( void )
     }
 }
 
-void WaveEventCheck( void )
-{
-    uint16_t waveval;
-    waveval = returnADC3ValueSingleChannel();
-    //wave only checks when when it's wave it cue to prevent false positives
-    if((getWABIState() == ACTION_STATE) && random_cue == WAVE_IT_CUE)
-    {
-        //uncertain about waveval yet
-        if((waveval < 100) || (waveval > 50))
-        {
-            performed_action = 1;
-        }
-    }
-    else
-        performed_action = 0;
-        
-}
-
 //inserts PRESSED_START on a falling edge of PC7
 void ButtonPressEventCheck( void )
 {
@@ -88,24 +68,10 @@ void ButtonPressEventCheck( void )
             insertBopEventToQueue(BUTTON_PRESS, 0, 0);
         else
             //detect performed action in action state
-            performed_action = 2;
+            performed_action = 1;
     }
 
     lastButtonState = currentButtonState;
-}
-
-void SlideEventCheck( void )
-{
-    //idk how the other ultrasonic sensor works
-    //always detect changes in slide bin, know where it is
-    //if slide bin == randombin
-        //performed action = 3;
-    
-}
-
-uint8_t getslidebin (void)
-{
-    return slidebin;
 }
 
 void JoystickEventCheck( void )
@@ -124,24 +90,91 @@ void JoystickEventCheck( void )
 
     if ((currentJoystickState == 0) && (lastJoystickState == 1))
     {
-        performed_action = 4;
+
+        performed_action = 2;
+        
     }
 
     lastJoystickState = currentJoystickState;
 }
-//EOF
+
+void SlideEventCheck( void )
+{
+    uint16_t slideval;
+    //uint16_t hysteresis = 10;
+    //hysteresis: 10 maybe?
+    //bin vals:
+    //Bin 1: 50-100
+    //Bin2: 100-150
+    //Bin3: 150-200
+    //Bin4: 200-250
+    //Bin5: 250-300
+
+    slideval = returnADC3ValueSingleChannel();
+
+    if(slideval <= 100)
+    {
+        slide_bin = 1;
+    }
+    else if (slideval > 100 && slideval <= 150)
+    {
+        slide_bin = 2;
+    }
+    else if (slideval > 150 && slideval <= 200)
+    {
+        slide_bin = 3;
+    }
+    else if (slideval > 200 && slideval <= 250)
+    {
+        slide_bin = 4;
+    }
+    else 
+    {
+        slide_bin = 5;
+    }
+    //start timer now that it's in the correct bin
+    if ((slide_bin == random_bin) && (prevslidebin != random_bin))
+    {
+            slide_settle = 0;
+            insertBopEventToQueue(STARTTIMEOUT, SLIDE_TIMER, 300);
+    }
+    //only updates performed action if :the current cue is slide it & we're in the action_state
+    //current bin is correct & still correct after the slide settles for 300ms
+    if(getWABIState() == ACTION_STATE && (random_cue == 3) && 
+        slide_settle == 1 && slide_bin == random_bin)
+    {  
+        performed_action = 3;
+    }
+    slide_settle = 0;
+    prevslidebin = slide_bin;
+}
+
+uint8_t getslidebin (void)
+{
+    return slide_bin;
+}
 
 void SpinEventCheck( void )
 {
-    //if spun past 150 degrees
-    if(convertCounttoDeg(getEncoderCount()) > 150.0f)
+    //if spun past 160 degrees
+    if(convertCounttoDeg(getEncoderCount()) > 160.0f && spintimerstart == 0)
     {
-        performed_action = 5;
+        spintimerstart = 1;
+        insertBopEventToQueue(STARTTIMEOUT, SPIN_TIMER, 300);
+        deleteActionTimer();
+    }
+    else if ((convertCounttoDeg(getEncoderCount()) < 5.0f) && spintimerstart == 1 && spin_settle == 1)
+    {
+        spintimerstart = 0;
+        spin_settle = 0;
+        performed_action = 4;
     }
     else
     {
         return;
     }
+    
+    
 }
 
 void checkAction( void)
@@ -158,11 +191,13 @@ void checkAction( void)
     else if (performed_action == random_cue)
     {
         performed_action = 0;
+        printfUSART3("Correct\n");
         insertBopEventToQueue(CORRECT_ACTION, 0, 0);
     }
     else
     {
         performed_action = 0;
+        printfUSART3("Incorrect\n");
         insertBopEventToQueue(INCORRECT_ACTION, 0, 0);
     }
 }    

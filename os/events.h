@@ -14,7 +14,6 @@ typedef enum
     STARTTIMEOUT,
     NO_EVENT,
     BUTTON_PRESS,
-    WAVE_IT_CUE,
     BOP_IT_CUE,
     SLIDE_IT_CUE,
     WHACK_IT_CUE,

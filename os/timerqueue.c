@@ -98,3 +98,13 @@ void clearBopTimerList( void )
     }
 }
 
+void deleteActionTimer()
+{
+    for (int i = 0; i < boptimerlist.sizeoflist; i++)
+    {
+        if (boptimerlist.list[i].timername == ACTION_TIMER)
+        {
+            deleteBopTimerFromList(i);
+        }
+    }
+}

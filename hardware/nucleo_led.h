@@ -10,7 +10,20 @@
 
 /*Function definitions---------------------------------------------------------*/
 
-void init_LED1(void);
-void toggle_LED1( void);
+void SlideBinLEDOn(int randon_bin);
+void SlideBinLEDOff(int randon_bin);
+void ButtonLEDOn(void);
+void ButtonLEDOff(void);
+void JoystickLEDOn(void);
+void JoystickLEDOff(void);
+void SpinItLEDOn(void);
+void SpinItLEDOff(void);
+void SlideItLEDOn(void);
+void SlideItLEDOff(void);
+void GameOverLEDOn(void);
+void GameOverLEDOff(void);
+void ErrorStateLEDOn(void);
+void ErrorStateLEDOff(void);
+void allLEDsOff(void);
 
 #endif /*__NUCLEO_LED_H */

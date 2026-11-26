@@ -12,6 +12,8 @@
 #define GAME_TIMER 4
 #define END_SEQUENCE_TIMER 5
 #define WELCOMING_TIMER 6
+#define SLIDE_TIMER 7
+#define SPIN_TIMER 8
 
 
 /* Timer object --------------------------------------------------------------*/
@@ -38,6 +40,7 @@ void deleteBopTimerFromList( uint16_t index );
 void clearBopTimerList( void );
 uint32_t getBopTimerStartTime( uint16_t index );
 uint32_t getBopTimerOutTime( uint16_t index );
+void deleteActionTimer();
 
 #endif /*__TIMERQUEUE_H_ */
 

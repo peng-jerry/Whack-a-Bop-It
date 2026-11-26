@@ -11,17 +11,100 @@
 #include "stm32f446xx_gpio_mort.h"
 #include "nucleo_led.h"
 
-/************************************
-* Initializes LED1 on the nucleo Board which is connected to Port B Pin 0
-*************************************/
-void init_LED1(void )
+void SlideBinLEDOn(int random_bin)
 {
-    //Fill with gpio function to call to initialize LED1
+    //Bin1 -> PE2 etc.
+    setGPIOEPin(random_bin+1);
 }
-/************************************
-* Toggles LED1 
-*************************************/
-void toggle_LED1( void )
+
+void SlideBinLEDOff(int random_bin)
 {
-    //Fill with gpio function to call to toggle LED1
+    //Bin1 -> PE2 etc.
+    clearGPIOEPin(random_bin+1);
+}
+
+void ButtonLEDOn(void)
+{
+    //PE10
+    setGPIOEPin(10);
+}
+
+void ButtonLEDOff(void)
+{
+    //PE10
+    clearGPIOEPin(10);
+}
+
+void JoystickLEDOn(void)
+{
+    //PE12
+    setGPIOEPin(12);
+}
+
+void JoystickLEDOff(void)
+{
+    //PE12
+    clearGPIOEPin(12);
+}
+
+void SpinItLEDOn(void)
+{
+    //PE14
+    setGPIOEPin(14);
+}
+
+void SpinItLEDOff(void)
+{
+    //PE14
+    clearGPIOEPin(14);
+}
+
+void SlideItLEDOn(void)
+{
+    //PE15
+    setGPIOEPin(15);
+}
+
+void SlideItLEDOff(void)
+{
+    //PE15
+    clearGPIOEPin(15);
+}
+
+void GameOverLEDOn(void)
+{
+    //PB15
+    setGPIOB15();
+}
+
+void GameOverLEDOff(void)
+{
+    //PB15
+    clearGPIOB15();
+}
+
+void ErrorStateLEDOn(void)
+{
+    //PB15
+    setGPIOB13();
+}
+
+void ErrorStateLEDOff(void)
+{
+    //PB15
+    clearGPIOB13();
+}
+
+void allLEDsOff(void)
+{
+    for(int i=1 ; i<6;i++)
+    {
+        SlideBinLEDOff(i);
+    }
+    
+    GameOverLEDOff();
+    ButtonLEDOff();
+    SpinItLEDOff();
+    SlideItLEDOff();
+    JoystickLEDOff();
 }

@@ -16,8 +16,9 @@
 #include "stm32f446xx_timer_mort.h"     
 #include "stm32f446xx_usart3_mort.h"  
 #include "timerqueue.h"
+#include "nucleo_led.h"
 
-uint8_t random_cue = 0, random_bin = 0;
+uint8_t random_cue = 0, random_bin = 0, slide_settle, spin_settle, attractphase = 0;
 
 void serviceBopEventQueue( void )
 {
@@ -42,15 +43,25 @@ void serviceBopEventQueue( void )
                 insertBopTimerToList(currentevent.name, currentevent.value, getTime_ms());
             break;
             case TIMEOUT:
+                if(currentevent.name == SLIDE_TIMER)
+                {
+                    slide_settle = 1;
+                }
+                else if(currentevent.name == SPIN_TIMER)
+                {
+
+                    spin_settle = 1;
+                }
                 //printfUSART3("timeout \n");
-                WABIStateMachine(TIMEOUT, currentevent.name, currentevent.value);
+                else
+                {
+                    WABIStateMachine(TIMEOUT, currentevent.name, currentevent.value);
+                }
+                
             break;
             case BUTTON_PRESS:
                 //printfUSART3("Button Pressed \n");
                 WABIStateMachine(BUTTON_PRESS, currentevent.name, currentevent.value);
-            break;
-            case WAVE_IT_CUE:
-                WABIStateMachine(WAVE_IT_CUE, currentevent.name, currentevent.value);
             break;
             case BOP_IT_CUE:
                 WABIStateMachine(BOP_IT_CUE, currentevent.name, currentevent.value);
@@ -76,7 +87,7 @@ void serviceBopEventQueue( void )
 
 void randomizecue( void)
 {
-    random_cue = (getTime_ms() % 5) + 1;
+    random_cue = (getTime_ms() % 4) +1;
     random_bin = (getTime_ms() / 5 % 4) + 1; //don't use current bin
     if (random_bin >= getslidebin())
     {
@@ -86,20 +97,54 @@ void randomizecue( void)
     switch(random_cue)
     {
         case 1:
-            insertBopEventToQueue(WAVE_IT_CUE, 0, 0);
-        break;
-        case 2:
+            printfUSART3("BOP IT!\n");
             insertBopEventToQueue(BOP_IT_CUE, 0, 0);
         break;
+        case 2:
+            printfUSART3("WHACK IT!\n");
+            insertBopEventToQueue(WHACK_IT_CUE, 0, 0);
+        break;
         case 3:
+            printfUSART3("SLIDE IT! Bin: %d\n", random_bin);
             insertBopEventToQueue(SLIDE_IT_CUE, 0, random_bin);
             break;
         case 4:
-            insertBopEventToQueue(WHACK_IT_CUE, 0, 0);
-        break;
-        case 5:
+            printfUSART3("SPIN IT\n!");
             insertBopEventToQueue(SPIN_IT_CUE, 0, 0);
         break;
     }
 }
 
+void attract(void)
+{
+    //does not change button LED
+    //speaker?
+    if(attractphase == 0)
+    {
+        SlideBinLEDOff(1);
+        SlideBinLEDOn(2);
+        SlideBinLEDOff(3);
+        SlideBinLEDOn(4);
+        SlideBinLEDOff(5);
+        JoystickLEDOn();
+        SpinItLEDOff();
+        SlideItLEDOn();
+        GameOverLEDOff();
+        attractphase = 1;
+
+    }
+    else
+    {
+        SlideBinLEDOn(1);
+        SlideBinLEDOff(2);
+        SlideBinLEDOn(3);
+        SlideBinLEDOff(4);
+        SlideBinLEDOn(5);
+        JoystickLEDOff();
+        SpinItLEDOn();
+        SlideItLEDOff();
+        GameOverLEDOn();
+        attractphase = 0;
+    }
+
+}

@@ -16,6 +16,7 @@
 #include "encoder.h"
 #include "statemachine.h"
 #include "timerqueue.h"
+#include "services.h"
  
 /* MACRO definitions----------------------------------------------------------*/
 int reference = 0;
@@ -36,7 +37,7 @@ float convertCounttoDeg(int32_t count)
 //PD control of motor
 float PID(float e, float v)
 {
-    //gives roughly max duty cycle at 0 degrees
+    //gives roughly max duty cycle at 180 degrees
     //Kd provides slight damping so the system doesn't overshoot
     float Kp = 0.005f;
     float Kd = 0.0003f;
@@ -47,12 +48,21 @@ float PID(float e, float v)
     if (u > 0)
     {
         duty = u * 1000; 
+        if(duty > 300)
+        {
+            duty = 300;
+        }
         setTimer3Ch4Duty(0); 
         setTimer3Ch3Duty(duty);
     }
     else
     {
-      duty = -u * 1000;
+        duty = -u * 1000;
+        if(duty > 300)
+        {
+            duty = 300;
+        }
+
       setTimer3Ch3Duty(0);
       setTimer3Ch4Duty(duty);
     }
@@ -81,11 +91,13 @@ void MotorStep(void)
     velocity = getVel();
     error = (float)reference - position;
     //motor is off in action state to allow for turning
-   if(getWABIState() == ACTION_STATE)
-   {
+    if (((getWABIState() == ACTION_STATE) || (getWABIState() == END_GAME_SEQUENCE)) 
+        && (random_cue == 4) && spin_settle == 0)
+    {
       setTimer3Ch3Duty(0); 
       setTimer3Ch4Duty(0); 
-   }
+    }
+
    else
    {
       control = PID(error, velocity);
@@ -121,7 +133,7 @@ void ServoStep(void)
                 elapsed = total;
             }
             uint32_t timeleft = total - elapsed;   
-            setTimer4Ch1Duty(1000 + (timeleft * 1000) / total);
+            setTimer4Ch4Duty(1000 + (timeleft * 1000) / total);
         }
     }
 }

@@ -107,10 +107,11 @@
 //CCER register flags:
 #define TIM_CCER_CC1E           ((uint32_t)0x0001)
 #define TIM_CCER_CC3E           ((uint32_t)0x0100)
+#define TIM_CCER_CC4E           ((uint32_t)0x1000)
 
 static uint32_t timer3Ch3Duty = 0;
 static uint32_t timer3Ch4Duty = 0;
-static uint32_t timer4Ch1Duty = 0;
+static uint32_t timer4Ch4Duty = 0;
 
 static volatile uint32_t timer7_ms = 0; 
 static volatile uint32_t timer7_100us = 0; 
@@ -185,14 +186,14 @@ void initTimer3Ch3Ch4AsPWM(void)
 
     //Enable the TIM3 channel 3 & 4 by setting the CC3E bit in the CCER register
     reg_pointer = (volatile uint32_t *)TIM3_CCER_REGISTER;
-    *reg_pointer = *reg_pointer | TIM_CCER_CC3E | TIM3_CCER_CC4E;
+    *reg_pointer = *reg_pointer | TIM3_CCER_CC3E | TIM3_CCER_CC4E;
 
     //Enable the timer subsystem by setting the CEN bit in TIM3_CR1
     reg_pointer = (volatile uint32_t *)TIM3_CR1_REGISTER;
     *reg_pointer = *reg_pointer | TIM_CR1_CEN;
 }
 
-void initTimer4Ch1AsPWM(void)
+void initTimer4Ch4AsPWM(void)
 {
         volatile uint32_t * reg_pointer;
         volatile uint16_t * reg_pointer_16;
@@ -217,25 +218,25 @@ void initTimer4Ch1AsPWM(void)
     reg_pointer = (volatile uint32_t *)TIM4_ARR_REGISTER;
     *reg_pointer = autoreloadValue;
 
-    //Select PWM Mode 1 for Timer 4 channel 1 by writing 110 to the OC1M bit fields in the CCMR1 register
-    reg_pointer_16 = (volatile uint16_t *)TIM4_CAPTURE_COMPARE_MODE_1_REGISTER;
-    *reg_pointer_16 = *reg_pointer_16 | TIM_CCMR13_OC1M_2 | TIM_CCMR13_OC1M_1;
+    //Select PWM Mode 1 for Timer 4 channel 4 by writing 110 to the OC2M bit fields in the CCMR2 register
+    reg_pointer_16 = (volatile uint16_t *)TIM4_CAPTURE_COMPARE_MODE_2_REGISTER;
+    *reg_pointer_16 = *reg_pointer_16 | TIM_CCMR24_OC2M_2 | TIM_CCMR24_OC2M_1;
 
-    //Set channel 1 of Timer 4 to an output by clearing the CC1S bits in the CCMR1 register
-    reg_pointer_16 = (volatile uint16_t *)TIM4_CAPTURE_COMPARE_MODE_1_REGISTER;
-    *reg_pointer_16 = *reg_pointer_16 & (~TIM_CCMR13_CC1S);
+    //Set channel 4 of Timer 4 to an output by clearing the CC4S bits in the CCMR2 register
+    reg_pointer_16 = (volatile uint16_t *)TIM4_CAPTURE_COMPARE_MODE_2_REGISTER;
+    *reg_pointer_16 = *reg_pointer_16 & (~TIM_CCMR24_CC4S);
 
-    //Set the compare value in CCR1
-    reg_pointer = (volatile uint32_t *)TIM4_CCR1_REGISTER;
-    *reg_pointer = timer4Ch1Duty;
+    //Set the compare value in CCR4
+    reg_pointer = (volatile uint32_t *)TIM4_CCR4_REGISTER;
+    *reg_pointer = timer4Ch4Duty;
 
-    //Enable the Preload register for Timer 4 channel 1 by setting the OC1PE bit in the CCMR1 register
-    reg_pointer_16 = (volatile uint16_t *)TIM4_CAPTURE_COMPARE_MODE_1_REGISTER;
-    *reg_pointer_16 = *reg_pointer_16 | TIM_CCMR13_OCPE;
+    //Enable the Preload register for Timer 4 channel 4 by setting the OC4PE bit in the CCMR2 register
+    reg_pointer_16 = (volatile uint16_t *)TIM4_CAPTURE_COMPARE_MODE_2_REGISTER;
+    *reg_pointer_16 = *reg_pointer_16 | TIM_CCMR24_OCPE;
 
-    //Enable the TIM4 channel 1 by setting the CC1E bits in the CCER register
+    //Enable the TIM4 channel 4 by setting the CC4E bits in the CCER register
     reg_pointer = (volatile uint32_t *)TIM4_CCER_REGISTER;
-    *reg_pointer = *reg_pointer | TIM_CCER_CC1E;
+    *reg_pointer = *reg_pointer | TIM_CCER_CC4E;
 
     //Enable the timer subsystem by setting the CEN bit in TIM4_CR1
     reg_pointer = (volatile uint32_t *)TIM4_CR1_REGISTER;
@@ -327,19 +328,19 @@ uint32_t getTimer3Ch4Duty( void )
     return timer3Ch4Duty;
 }
 
-void setTimer4Ch1Duty( uint32_t duty )
+void setTimer4Ch4Duty( uint32_t duty )
 {
     volatile uint32_t * reg_pointer;
 
-    timer4Ch1Duty = duty;
-    reg_pointer = (volatile uint32_t *)TIM4_CCR1_REGISTER;
-    *reg_pointer = timer4Ch1Duty;   // takes effect next period (preload)
+    timer4Ch4Duty = duty;
+    reg_pointer = (volatile uint32_t *)TIM4_CCR4_REGISTER;
+    *reg_pointer = timer4Ch4Duty;   // takes effect next period (preload)
 }
 
 
-uint32_t getTimer4Ch1Duty( void )
+uint32_t getTimer4Ch4Duty( void )
 {
-    return timer4Ch1Duty;
+    return timer4Ch4Duty;
 }
 
 

@@ -16,11 +16,12 @@
 #include "stm32f446xx_timer_mort.h"     
 #include "stm32f446xx_usart3_mort.h"
 #include "timerqueue.h" 
-#include "services.h"   
+#include "services.h"  
+#include "nucleo_led.h" 
 
 /* Module variables----------------------------------------------------------*/
 static bopstate_t bopstate = WELCOMING;
-static int score = 0;
+
 
 /* function definitions-------------------------------------------------------*/
 
@@ -38,18 +39,19 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
                 printfUSART3("State:Countdown \n");
                 //speaker says 3-2-1
                 insertBopEventToQueue(STARTTIMEOUT, COUNTDOWN_TIMER, 3000);
-                
+                allLEDsOff();
                 bopstate = COUNTDOWN;
             }
             else if ((newevent == TIMEOUT) && (param1 == WELCOMING_TIMER))
             {
-                //restart attract function
+                attract();
+                insertBopEventToQueue(STARTTIMEOUT, WELCOMING_TIMER, 500);
             }
             //else 
             else
             {
                 printfUSART3("State:Error \n");
-                //error indicator
+                ErrorStateLEDOn();
                 insertBopEventToQueue(STARTTIMEOUT, ERROR_TIMER, 5000);
                 bopstate = ERROR_STATE;
             }
@@ -59,6 +61,7 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             {
                 printfUSART3("State:Randomizer \n");
                 randomizecue();
+                //say Cue
                 bopstate = RANDOMIZER;
                 insertBopEventToQueue(STARTTIMEOUT, GAME_TIMER, 30000);
             }
@@ -69,7 +72,7 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             else
             {
                 printfUSART3("State:Error \n");
-
+                ErrorStateLEDOn();
                 insertBopEventToQueue(STARTTIMEOUT, ERROR_TIMER, 5000);
                 bopstate = ERROR_STATE;
             }
@@ -77,19 +80,11 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
 
         //RANDOMIZER
         case RANDOMIZER:
-            if (newevent == WAVE_IT_CUE)
-            {
-                printfUSART3("State: Action \n");
-                //say Wave It
-                //indicator LED
-                insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
-                bopstate = ACTION_STATE;
-            }
-            else if (newevent == BOP_IT_CUE)
+            if (newevent == BOP_IT_CUE)
             {
                 printfUSART3("State: Action \n");
                 //say Bop It
-                //Button LED on
+                ButtonLEDOn();
                 insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
                 
                 bopstate = ACTION_STATE;
@@ -97,8 +92,9 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             else if (newevent == SLIDE_IT_CUE)
             {
                 printfUSART3("State: Action \n");
-                //Say Slide It
-                //indicator LED
+                //say Slide It
+                SlideItLEDOn();
+                SlideBinLEDOn(random_bin);
                 insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
                
                 bopstate = ACTION_STATE;
@@ -106,23 +102,25 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             else if (newevent == WHACK_IT_CUE)
             {
                 printfUSART3("State: Action \n");
-                //Say Whack It
-                //indicator LED
+                //say Whack It
+                JoystickLEDOn();
                 insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
-                //Say Whack It
                 bopstate = ACTION_STATE;
             }
             else if (newevent == SPIN_IT_CUE)
             {
                 printfUSART3("State: Action \n");
                 //say Spin It
-                //indicator LED
+                spintimerstart = 0;
+                spin_settle = 0;
+                SpinItLEDOn();
                 insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
                 bopstate = ACTION_STATE;
             }
             else if ((newevent == TIMEOUT) && (param1 == GAME_TIMER))
             {
-                //speaker game over
+                //speaker Ding, You won
+                GameOverLEDOn();
                 printfUSART3("State: End Game \n");
                 insertBopEventToQueue(STARTTIMEOUT, ACTION_TIMER, 3000);
                 bopstate = END_GAME_SEQUENCE;
@@ -134,7 +132,7 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             else
             {
                 printfUSART3("State:Error \n");
-
+                ErrorStateLEDOn();
                 insertBopEventToQueue(STARTTIMEOUT, ERROR_TIMER, 5000);
                 bopstate = ERROR_STATE;
             }
@@ -145,8 +143,8 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             //if CORRECT
             if(newevent == CORRECT_ACTION)
             {
-                //ding sound
-                score++;
+                allLEDsOff();
+                SlideBinLEDOff(random_bin);
                 performed_action = 0;
                 randomizecue();
                 printfUSART3("State: Randomizer \n");
@@ -156,6 +154,7 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             {
                 //buzzer sound
                 printfUSART3("State: End Game \n");
+                GameOverLEDOn();
                 insertBopEventToQueue(STARTTIMEOUT, END_SEQUENCE_TIMER, 5000);
                 bopstate = END_GAME_SEQUENCE;
             }
@@ -163,6 +162,7 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             {
                 //buzzer sound
                 printfUSART3("State: End Game \n");
+                GameOverLEDOn();
                 insertBopEventToQueue(STARTTIMEOUT, END_SEQUENCE_TIMER, 5000);
                 bopstate = END_GAME_SEQUENCE;
             }
@@ -170,6 +170,7 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             {
                 //buzzer sound
                 printfUSART3("State: End Game \n");
+                GameOverLEDOn();
                 insertBopEventToQueue(STARTTIMEOUT, END_SEQUENCE_TIMER, 5000);
                 bopstate = END_GAME_SEQUENCE;
             }      
@@ -181,6 +182,7 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             else
             {
                 printfUSART3("State:Error \n");
+                ErrorStateLEDOn();
                 insertBopEventToQueue(STARTTIMEOUT, ERROR_TIMER, 5000);
                 bopstate = ERROR_STATE;
             }
@@ -190,15 +192,17 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
         case END_GAME_SEQUENCE:
             if((newevent == TIMEOUT) && (param1 == END_SEQUENCE_TIMER))
             {
-                //reset everything
+                //reset everything`
                 random_cue = 0;
                 random_bin = 0;
                 performed_action = 0;
-                score = 0;
-                setTimer4Ch1Duty(1000); //reset game timer
+                spintimerstart = 0;
+                spin_settle = 0;
+                allLEDsOff();
+                setTimer4Ch4Duty(1000); //reset game timer
                 clearBopTimerList();
-
                 printfUSART3("State:Welcoming \n");
+                ButtonLEDOn();
                 bopstate = WELCOMING;
             }
             else if((newevent == BUTTON_PRESS) || ((newevent == TIMEOUT) && (param1 == ACTION_TIMER)) 
@@ -218,14 +222,18 @@ void WABIStateMachine( bopeventtype_t newevent, uint16_t param1, uint32_t param2
             
             if ((newevent == TIMEOUT) && (param1 == ERROR_TIMER))
             {
-                score = 0;
+                ErrorStateLEDOff();
                 random_cue = 0;
                 random_bin = 0;
                 performed_action = 0;
+                spintimerstart = 0;
+                spin_settle = 0;
                 clearBopTimerList();
-                setTimer4Ch1Duty(1000);
+                setTimer4Ch4Duty(1000);
                 printfUSART3("State:Welcoming \n");
-
+                //start attract & Welcoming timer
+                attract();
+                insertBopEventToQueue(STARTTIMEOUT, WELCOMING_TIMER, 500);
                 bopstate = WELCOMING;
             }
 

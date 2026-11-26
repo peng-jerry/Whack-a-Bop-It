@@ -6,6 +6,8 @@
 
 /* Macros --------------------------------------------------------------------*/
 extern uint8_t performed_action;
+extern uint8_t spintimerstart;
+
 
 // event checkers
 void timeoutEventCheck( void );
