@@ -288,6 +288,11 @@
 #define GPIO_0_AFR1                 0xF
 #define GPIO_6_AFR1                 0xF000000
 #define GPIO_6_AFR1_AF2             0x2000000
+
+#define GPIO_5_AFR1_SET_ALL             (uint32_t)(0xF<<20)
+#define GPIO_5_AFR1_AF7                 (uint32_t)(0x7<<20)
+#define GPIO_6_AFR1_SET_ALL             (uint32_t)(0xF<<24)
+#define GPIO_6_AFR1_AF7                 (uint32_t)(0x7<<24)
 //flags AFR2 or AFRH Register
 #define GPIO_8_AFR2_SET_ALL				0xF
 #define GPIO_8_AFR2_AF7					0x7
@@ -516,6 +521,46 @@ void initGpioD15AsAF2( void )
     reg_pointer = (uint32_t *)PORTD_AFR2_REGISTER;
     *reg_pointer = *reg_pointer & (~(uint32_t)GPIO_15_AFR2_SET_ALL );
     *reg_pointer = *reg_pointer | GPIO_15_AFR2_AF2;
+
+}
+
+void initGpioD5D6AsAF7( void )
+{
+      volatile uint32_t  * reg_pointer;
+      
+      /* GPIOD Peripheral clock enable */
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOD, ENABLE);
+    
+    /* GPIO D 5 and 6 as alternative function */ 
+    reg_pointer = (volatile uint32_t *)PORTD_MODER_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_5_MODER + (uint32_t)GPIO_6_MODER));
+    *reg_pointer = *reg_pointer | GPIO_5_MODER_AF | GPIO_6_MODER_AF;
+    //to test that the clock is working:
+    //*reg_pointer = *reg_pointer | (uint32_t)GPIO_8_MODER_OUT | (uint32_t)GPIO_9_MODER_OUT;
+    
+    /* GPIOD pin 5 and 6 push pull -> no, open drain-> No another thing says yes to push pull!*/
+    reg_pointer = (volatile uint32_t *)PORTD_OTYPER_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_5_OTYPER + (uint32_t)GPIO_6_OTYPER));
+    *reg_pointer = *reg_pointer | GPIO_5_OTYPER_PP | GPIO_6_OTYPER_PP;
+    
+    /* GPIOD pin 5 and 6 as high speed */
+    reg_pointer = (volatile uint32_t *)PORTD_OSPEEDR_REGISTER;
+    *reg_pointer = *reg_pointer | (uint32_t)GPIO_5_OSPEEDR_HIGH_SPEED | (uint32_t)GPIO_6_OSPEEDR_HIGH_SPEED;
+    
+    /* GPIOD pin 5 and 6 pulled up */
+    reg_pointer = (volatile uint32_t *)PORTD_PUPDR_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_5_PUPDR + (uint32_t)GPIO_6_PUPDR));
+    *reg_pointer = *reg_pointer | (uint32_t)GPIO_5_PUPDR_PU | (uint32_t)GPIO_6_PUPDR_PU;
+    
+     /*GPIO D 5 and 6 as alternative function 7*/   
+     reg_pointer = (volatile uint32_t *)PORTD_AFR1_REGISTER;
+    *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_5_AFR1_SET_ALL  + (uint32_t)GPIO_6_AFR1_SET_ALL));
+    *reg_pointer = *reg_pointer | (uint32_t)GPIO_5_AFR1_AF7 | (uint32_t)GPIO_6_AFR1_AF7;    
+    
+    //Drive them high to test: (this was just to test that the clock was turning on, it is)
+     /* GPIOD 8 and 9 driven high to start out with */
+    //reg_pointer = (volatile uint32_t *)PORTD_ODR_REGISTER;
+    //*reg_pointer = *reg_pointer | GPIO_8_ODR_HIGH | GPIO_9_ODR_HIGH;
 
 }
 

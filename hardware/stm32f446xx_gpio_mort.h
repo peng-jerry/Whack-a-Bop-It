@@ -29,6 +29,7 @@ void initGpioC10C11AsInput( void);
 void initGpioD8D9AsAF7( void );
 void initGpioF7AsAnalog( void);
 void initGpioD15AsAF2( void );
+void initGpioD5D6AsAF7( void );
 void initGpioEPinsAsOutput( void );
 
 void setGPIOB12( void );
