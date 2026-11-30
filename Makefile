@@ -25,6 +25,8 @@ C_SOURCES = main.c \
 			hardware/stm32f446xx_dma_controller_mort.c \
 			hardware/stm32f446xx_adc_mort.c \
 			hardware/nucleo_led.c \
+			hardware/stm32f446xx_usart2_mort.c \
+			hardware/stm32f446xx_speaker_functions.c \
 			os/events.c \
 			os/eventchecker.c  \
 			os/services.c \

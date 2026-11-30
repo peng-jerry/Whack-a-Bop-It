@@ -18,6 +18,9 @@
 #include "stm32f446xx_interruptcontroller_mort.h"
 #include "stm32f446xx_adc_mort.h"
 #include "nucleo_led.h"
+#include "stm32f446xx_speaker_functions.h"
+#include "stm32f446xx_usart2_mort.h"
+
 
 #include "os/events.h"
 #include "os/eventchecker.h"
@@ -50,7 +53,8 @@ int main (void)
     initTimer4Ch4AsPWM(); //Servo PWM
     enableEXTI10_11OnPortC(); //Encoder Interrupts
     initADC3_5_With_DMA(); //init ADC w/ DMA
-    //speaker & voice recorder (USART2)
+    initUSART2();
+    init_speaker();
     attract(); //start attract function for welcoming mode
     ButtonLEDOn(); //turn on button led (separate from attract)
     printfUSART3("State:Welcoming \n");

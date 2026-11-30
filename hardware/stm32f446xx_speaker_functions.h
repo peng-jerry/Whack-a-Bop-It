@@ -5,7 +5,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include <stdint.h>
-#include "stm32f446xx_mort.h"
+#include "system/stm32f446xx_mort.h"
 
 /* Macros for Everyone--------------------------------------------------------*/
 
@@ -13,7 +13,6 @@
 // char* SLIDE_IT = "2";
 // char* WHACK_IT = "3";
 // char* SPIN_IT = "4";
-// char* WAVE_IT = "5";
 
 /*Struct declarations-----------------------------------------------------------*/
 
