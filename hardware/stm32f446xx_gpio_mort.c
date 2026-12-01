@@ -11,8 +11,7 @@
 /* Includes----------------------------------------------------------*/
 #include "stm32f446xx_gpio_mort.h"
 #include "stm32f446xx_rcc_mort.h"
-
-
+#include "stm32f446xx_usart3_mort.h"
 
 /* MACRO definitions----------------------------------------------------------*/
 //Port A addresses:
@@ -197,8 +196,8 @@
 #define GPIO_15_OTYPER_PP            0x00
 //flags OSPEEDR Register:
 #define GPIO_0_OSPEEDR_HIGH_SPEED   3 
-#define GPIO_6_OSPEEDR              0x3000
-#define GPIO_6_OSPEEDR_HIGH_SPEED   0x3000
+#define GPIO_5_OSPEEDR_HIGH_SPEED   (((uint32_t)0x03)<<10)
+#define GPIO_6_OSPEEDR_HIGH_SPEED   (((uint32_t)0x03)<<12)
 #define GPIO_8_OSPEEDR              (((uint32_t)0x03)<<16)
 #define GPIO_8_OSPEEDR_FAST_SPEED   (((uint32_t)0x02)<<16)
 #define GPIO_8_OSPEEDR_HIGH_SPEED   (((uint32_t)0x03)<<16)
@@ -302,7 +301,7 @@
 #define GPIO_9_AFR2_AF2     (uint32_t)(0x2<<4)  
 #define GPIO_12_AFR2_SET_ALL             0xF << 16
 #define GPIO_12_AFR2_AF2     (uint32_t)(0x2<<16)  
-#define GPIO_15_AFR2_SET_ALL             0xF << 28
+#define GPIO_15_AFR2_SET_ALL   (uint32_t)(0xF << 28)
 #define GPIO_15_AFR2_AF2     (uint32_t)(0x2<<28)  
 
 //flags ODR Register:
@@ -503,7 +502,7 @@ void initGpioD15AsAF2( void )
     *reg_pointer = *reg_pointer & (~(uint32_t)GPIO_15_MODER);
     *reg_pointer = *reg_pointer | GPIO_15_MODER_AF;
 
-    /*GPIOCD15 configured as push-pull */
+    /*GPIOD15 configured as push-pull */
     reg_pointer = (uint32_t *)PORTD_OTYPER_REGISTER;
     *reg_pointer = *reg_pointer & (~(uint32_t)GPIO_15_OTYPER);
     *reg_pointer = *reg_pointer | GPIO_15_OTYPER_PP;
@@ -567,10 +566,9 @@ void initGpioD5D6AsAF7( void )
 
 void initGpioEPinsAsOutput( void )
 {
-    //init E2,E3,E4,E5,E6,E10,E12,E14,E15
-    int pins[] = {2,3,4,5,6,10,12,14,15};
+    //init E2,E4,E5,E6,E10,E12,E14,E15
+    int pins[] = {2,4,5,6,10,12,14,15};
     int length = sizeof(pins) / sizeof(pins[0]);
-    printfUSART3("Length: %d\n",length);
     volatile uint32_t * reg_pointer;
     uint32_t MODER;
     uint32_t MODER_OUT;

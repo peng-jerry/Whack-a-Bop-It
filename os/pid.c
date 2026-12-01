@@ -30,7 +30,7 @@ static volatile float position, velocity, error, control;
 float convertCounttoDeg(int32_t count)
 {
     //211.2 counts per rev
-    float degPerCount = 360.0f / 211.2f;
+    float degPerCount = 360.0f / 211.2f / 16.0f;
     return (float)count * degPerCount;
 }
 
@@ -39,34 +39,36 @@ float PID(float e, float v)
 {
     //gives roughly max duty cycle at 180 degrees
     //Kd provides slight damping so the system doesn't overshoot
-    float Kp = 0.005f;
-    float Kd = 0.0003f;
+    float Kp = 0.1f;
+    float Kd = 0.005f;
     float u;
+    uint32_t minduty = 350;
 
     u = -Kp*e + Kd*v;
     //ensures duty is always positive, send duty via PWM to motors
     if (u > 0)
     {
-        duty = u * 1000; 
-        if(duty > 300)
+        duty = u * 650; 
+        if(duty > 650)
         {
-            duty = 300;
+            duty = 650;
         }
+        setTimer3Ch3Duty(duty + minduty);
         setTimer3Ch4Duty(0); 
-        setTimer3Ch3Duty(duty);
+        
     }
     else
     {
-        duty = -u * 1000;
-        if(duty > 300)
+        duty = -u * 650;
+        if(duty > 650)
         {
-            duty = 300;
+            duty = 650;
         }
 
       setTimer3Ch3Duty(0);
-      setTimer3Ch4Duty(duty);
+      setTimer3Ch4Duty(duty + minduty);
     }
-   return u;
+   return duty + minduty;
 }
 
 //computes velocity
@@ -91,33 +93,30 @@ void MotorStep(void)
     velocity = getVel();
     error = (float)reference - position;
     //motor is off in action state to allow for turning
-    if (((getWABIState() == ACTION_STATE) || (getWABIState() == END_GAME_SEQUENCE)) 
-        && (random_cue == 4) && spin_settle == 0)
+    if ((((getWABIState() == WELCOMING) && (position > 10.0f || position < -10.0f))|| 
+        ((getWABIState() == ACTION_STATE) && (random_cue == 4) && spin_settle == 1)))
+        
     {
-      setTimer3Ch3Duty(0); 
-      setTimer3Ch4Duty(0); 
+      control = PID(error, velocity);
     }
-
    else
    {
-      control = PID(error, velocity);
+      setTimer3Ch3Duty(0); 
+      setTimer3Ch4Duty(0); 
       //debugging
       printCounter++;
       if (printCounter >= 100)
       {
         printCounter = 0;
-        /*
-        printfUSART3("cnt=%d pos=%d err=%d u=%d\n",
-                 (int)getEncoderCount(),
-                 (int)position,
-                 (int)error,
-                 (int)(control * 1000.0f));
-                 */
-      }
+        
+        // printfUSART3("deg=%d control: %d\n",
+        //          (int)convertCounttoDeg(getEncoderCount()), 
+        //          (int)(control));
+    }
   
   }
 }
-
+    
 void ServoStep(void)
 {
     //get total time and elapsed time to find time left
@@ -133,7 +132,7 @@ void ServoStep(void)
                 elapsed = total;
             }
             uint32_t timeleft = total - elapsed;   
-            setTimer4Ch4Duty(1000 + (timeleft * 1000) / total);
+            setTimer4Ch4Duty(400 + (timeleft * 2000) / total);
         }
     }
 }

@@ -39,7 +39,6 @@ void serviceBopEventQueue( void )
             case NO_EVENT:
             break;
             case STARTTIMEOUT:
-                //printfUSART3("starttimer \n");
                 insertBopTimerToList(currentevent.name, currentevent.value, getTime_ms());
             break;
             case TIMEOUT:
@@ -88,7 +87,9 @@ void serviceBopEventQueue( void )
 void randomizecue( void)
 {
     random_cue = (getTime_ms() % 4) +1;
-    random_bin = (getTime_ms() / 5 % 4) + 1; //don't use current bin
+    //random_cue = 4;
+    //random_bin = 3;
+    random_bin = (getTime_ms() / 5 % 3) + 1; //don't use current bin
     if (random_bin >= getslidebin())
     {
         random_bin = random_bin + 1;
@@ -109,7 +110,7 @@ void randomizecue( void)
             insertBopEventToQueue(SLIDE_IT_CUE, 0, random_bin);
             break;
         case 4:
-            printfUSART3("SPIN IT\n!");
+            printfUSART3("SPIN IT!\n");
             insertBopEventToQueue(SPIN_IT_CUE, 0, 0);
         break;
     }

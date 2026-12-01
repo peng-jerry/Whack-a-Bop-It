@@ -67,8 +67,11 @@ void ButtonPressEventCheck( void )
         if(getWABIState() != ACTION_STATE)
             insertBopEventToQueue(BUTTON_PRESS, 0, 0);
         else
+        {
             //detect performed action in action state
-            performed_action = 1;
+            performed_action = 1; 
+            //printfUSART3("performed action %d", performed_action);       
+        }    
     }
 
     lastButtonState = currentButtonState;
@@ -76,7 +79,7 @@ void ButtonPressEventCheck( void )
 
 void JoystickEventCheck( void )
 {
-    static uint8_t lastJoystickState = 1;   
+    static uint8_t lastJoystickState = 0;   
     uint8_t currentJoystickState;
 
     if (checkGPIOC6() != 0)
@@ -91,8 +94,14 @@ void JoystickEventCheck( void )
     if ((currentJoystickState == 0) && (lastJoystickState == 1))
     {
 
-        performed_action = 2;
-        
+        if(getWABIState() != ACTION_STATE)
+            insertBopEventToQueue(BUTTON_PRESS, 0, 0);
+        else
+        {
+            //detect performed action in action state
+            performed_action = 2; 
+            //printfUSART3("performed action %d", performed_action);       
+        }    
     }
 
     lastJoystickState = currentJoystickState;
@@ -108,35 +117,34 @@ void SlideEventCheck( void )
     //Bin2: 100-150
     //Bin3: 150-200
     //Bin4: 200-250
-    //Bin5: 250-300
 
     slideval = returnADC3ValueSingleChannel();
-
-    if(slideval <= 100)
+    //printfUSART3("%d\n", slideval);
+    if(slideval <= 120)
     {
         slide_bin = 1;
     }
-    else if (slideval > 100 && slideval <= 150)
+    else if (slideval > 120 && slideval <= 420)
     {
         slide_bin = 2;
     }
-    else if (slideval > 150 && slideval <= 200)
+    else if (slideval > 420 && slideval <= 780)
     {
         slide_bin = 3;
     }
-    else if (slideval > 200 && slideval <= 250)
+    else if (slideval >= 780)
     {
         slide_bin = 4;
     }
-    else 
+    else
     {
-        slide_bin = 5;
+        printfUSART3("Out of range: %d\n", slide_bin);
     }
     //start timer now that it's in the correct bin
     if ((slide_bin == random_bin) && (prevslidebin != random_bin))
     {
             slide_settle = 0;
-            insertBopEventToQueue(STARTTIMEOUT, SLIDE_TIMER, 300);
+            insertBopEventToQueue(STARTTIMEOUT, SLIDE_TIMER, 200);
     }
     //only updates performed action if :the current cue is slide it & we're in the action_state
     //current bin is correct & still correct after the slide settles for 300ms
@@ -145,6 +153,7 @@ void SlideEventCheck( void )
     {  
         performed_action = 3;
     }
+
     slide_settle = 0;
     prevslidebin = slide_bin;
 }
@@ -157,13 +166,14 @@ uint8_t getslidebin (void)
 void SpinEventCheck( void )
 {
     //if spun past 160 degrees
-    if(convertCounttoDeg(getEncoderCount()) > 160.0f && spintimerstart == 0)
+    if(convertCounttoDeg(getEncoderCount()) < -80.0f && spintimerstart == 0)
     {
         spintimerstart = 1;
-        insertBopEventToQueue(STARTTIMEOUT, SPIN_TIMER, 300);
+        printfUSART3("timer start");
+        insertBopEventToQueue(STARTTIMEOUT, SPIN_TIMER, 500);
         deleteActionTimer();
     }
-    else if ((convertCounttoDeg(getEncoderCount()) < 5.0f) && spintimerstart == 1 && spin_settle == 1)
+    else if ((convertCounttoDeg(getEncoderCount()) > -5.0f) && spintimerstart == 1 && spin_settle == 1)
     {
         spintimerstart = 0;
         spin_settle = 0;
@@ -197,7 +207,7 @@ void checkAction( void)
     else
     {
         performed_action = 0;
-        printfUSART3("Incorrect\n");
+        printfUSART3("Incorrect, Performed Action: %d\n", performed_action);
         insertBopEventToQueue(INCORRECT_ACTION, 0, 0);
     }
 }    

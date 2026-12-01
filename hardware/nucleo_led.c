@@ -11,16 +11,36 @@
 #include "stm32f446xx_gpio_mort.h"
 #include "nucleo_led.h"
 
-void SlideBinLEDOn(int random_bin)
+void SlideBinLEDOn(int bin)
 {
     //Bin1 -> PE2 etc.
-    setGPIOEPin(random_bin+1);
+    int slidebinled;
+    if(bin >= 2)
+    {
+        slidebinled = bin + 2;
+    }
+    else 
+    {
+
+        slidebinled = bin + 1;
+    }
+    setGPIOEPin(slidebinled);
 }
 
-void SlideBinLEDOff(int random_bin)
+void SlideBinLEDOff(int bin)
 {
     //Bin1 -> PE2 etc.
-    clearGPIOEPin(random_bin+1);
+    int slidebinled;
+    if(bin >= 2)
+    {
+        slidebinled = bin + 2;
+    }
+    else 
+    {
+
+        slidebinled = bin + 1;
+    }
+    clearGPIOEPin(slidebinled);
 }
 
 void ButtonLEDOn(void)
