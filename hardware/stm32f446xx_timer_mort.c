@@ -121,6 +121,7 @@ static volatile uint8_t controlTick = 0;
 // FLAGS:
 
 /* function definitions-------------------------------------------------------*/
+//Motor PWM
 void initTimer3Ch3Ch4AsPWM(void)
 {
         volatile uint32_t * reg_pointer;
@@ -192,7 +193,7 @@ void initTimer3Ch3Ch4AsPWM(void)
     reg_pointer = (volatile uint32_t *)TIM3_CR1_REGISTER;
     *reg_pointer = *reg_pointer | TIM_CR1_CEN;
 }
-
+//Servo PWM
 void initTimer4Ch4AsPWM(void)
 {
         volatile uint32_t * reg_pointer;
@@ -254,7 +255,7 @@ uint32_t getTime_100us( void )
     //get function for timer7_ms
     return timer7_100us;
 }
-
+//Global Timer
 void initTimer7AsTimeBase100us( void )
 {
     volatile uint16_t * reg_pointer_16;

@@ -322,7 +322,7 @@
 #define GPIO_15_ODR_HIGH              (((uint32_t)0x01)<<15)
 
 /* function definitions----------------------------------------------------------*/
-
+//Joystick & Button
 void initGpioC6C7AsInput( void )
 {
       volatile uint32_t  * reg_pointer; 
@@ -345,7 +345,7 @@ void initGpioC6C7AsInput( void )
     reg_pointer = (uint32_t *)PORTC_PUPDR_REGISTER;
     *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_6_PUPDR | (uint32_t)GPIO_7_PUPDR));
 }
-
+//Error State
 void initGpioB12B13B15AsOutput( void )
 {
     volatile uint32_t * reg_pointer;
@@ -376,6 +376,7 @@ void initGpioB12B13B15AsOutput( void )
   * @param  None
   * @retval None
   */
+//USART3
 void initGpioD8D9AsAF7( void )
 {
       volatile uint32_t  * reg_pointer;
@@ -415,7 +416,7 @@ void initGpioD8D9AsAF7( void )
     //*reg_pointer = *reg_pointer | GPIO_8_ODR_HIGH | GPIO_9_ODR_HIGH;
 
 }
-
+//Ultrasonic Sensor
 void initGpioF7AsAnalog( void )
 {
     uint32_t * reg_pointer;
@@ -435,7 +436,7 @@ void initGpioF7AsAnalog( void )
     reg_pointer = (uint32_t *)PORTF_PUPDR_REGISTER;
     *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_7_PUPDR));
 }
-
+//Encoder
 void initGpioC10C11AsInput( void)
 {
     volatile uint32_t  * reg_pointer; 
@@ -458,7 +459,7 @@ void initGpioC10C11AsInput( void)
     reg_pointer = (uint32_t *)PORTC_PUPDR_REGISTER;
     *reg_pointer = *reg_pointer & (~((uint32_t)GPIO_10_PUPDR | (uint32_t)GPIO_11_PUPDR));
 }
-
+//PWM
 void initGpioC8C9AsAF2( void )
 {
       volatile uint32_t  * reg_pointer;
@@ -490,7 +491,7 @@ void initGpioC8C9AsAF2( void )
     *reg_pointer = *reg_pointer | GPIO_8_AFR2_AF2 | GPIO_9_AFR2_AF2;
 
 }
-
+//PWM
 void initGpioD15AsAF2( void )
 {
       volatile uint32_t  * reg_pointer;
@@ -522,7 +523,7 @@ void initGpioD15AsAF2( void )
     *reg_pointer = *reg_pointer | GPIO_15_AFR2_AF2;
 
 }
-
+//USART2
 void initGpioD5D6AsAF7( void )
 {
       volatile uint32_t  * reg_pointer;
@@ -563,7 +564,7 @@ void initGpioD5D6AsAF7( void )
 
 }
 
-
+//LEDs
 void initGpioEPinsAsOutput( void )
 {
     //init E2,E4,E5,E6,E10,E12,E14,E15

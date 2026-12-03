@@ -14,7 +14,6 @@ void timeoutEventCheck( void );
 
 void ButtonPressEventCheck( void );
 
-void WaveEventCheck( void );
 void SlideEventCheck( void );
 void JoystickEventCheck( void);
 void SpinEventCheck( void );

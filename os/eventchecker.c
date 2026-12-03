@@ -110,14 +110,7 @@ void JoystickEventCheck( void )
 void SlideEventCheck( void )
 {
     uint16_t slideval;
-    //uint16_t hysteresis = 10;
-    //hysteresis: 10 maybe?
-    //bin vals:
-    //Bin 1: 50-100
-    //Bin2: 100-150
-    //Bin3: 150-200
-    //Bin4: 200-250
-
+    //finds the current slide bin
     slideval = returnADC3ValueSingleChannel();
     //printfUSART3("%d\n", slideval);
     if(slideval <= 120)
@@ -165,7 +158,7 @@ uint8_t getslidebin (void)
 
 void SpinEventCheck( void )
 {
-    //if spun past 160 degrees
+    //if spun past 80 degrees
     if(convertCounttoDeg(getEncoderCount()) < -80.0f && spintimerstart == 0)
     {
         spintimerstart = 1;
@@ -173,6 +166,7 @@ void SpinEventCheck( void )
         insertBopEventToQueue(STARTTIMEOUT, SPIN_TIMER, 500);
         deleteActionTimer();
     }
+    //if table has returned to home
     else if ((convertCounttoDeg(getEncoderCount()) > -5.0f) && spintimerstart == 1 && spin_settle == 1)
     {
         spintimerstart = 0;

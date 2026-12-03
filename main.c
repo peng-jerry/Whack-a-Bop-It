@@ -29,7 +29,6 @@
 #include "os/pid.h"
 
 
-
 // Simple delay function using software loops, not very good.
 // you should implement your own eventually using timers once
 // you learn about them.

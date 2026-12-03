@@ -84,6 +84,7 @@ void serviceBopEventQueue( void )
     }
 }
 
+//generates a random cue
 void randomizecue( void)
 {
     random_cue = (getTime_ms() % 4) +1;
@@ -116,10 +117,10 @@ void randomizecue( void)
     }
 }
 
+//attract function in welcoming
 void attract(void)
 {
     //does not change button LED
-    //speaker?
     if(attractphase == 0)
     {
         SlideBinLEDOff(1);

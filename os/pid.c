@@ -29,7 +29,7 @@ static volatile float position, velocity, error, control;
 //convert encoderCount to Degrees
 float convertCounttoDeg(int32_t count)
 {
-    //211.2 counts per rev
+    //211.2 counts per rev (16.0 for gearbox)
     float degPerCount = 360.0f / 211.2f / 16.0f;
     return (float)count * degPerCount;
 }
@@ -46,6 +46,7 @@ float PID(float e, float v)
 
     u = -Kp*e + Kd*v;
     //ensures duty is always positive, send duty via PWM to motors
+
     if (u > 0)
     {
         duty = u * 650; 
@@ -116,7 +117,8 @@ void MotorStep(void)
   
   }
 }
-    
+
+//sets servo pos by the game timer
 void ServoStep(void)
 {
     //get total time and elapsed time to find time left
